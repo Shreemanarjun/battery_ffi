@@ -31,6 +31,9 @@ class AndroidBatteryMonitor implements BatteryFFI {
   @override
   Future<void> initialize() async {
     try {
+      // Reset Java state to prevent stale callbacks from previous app runs
+      BatteryInfoAndroidWrapper.resetJavaState();
+
       BatteryInfoAndroidWrapper.initialize();
     } catch (e) {
       throw BatteryException.initializationFailed(e.toString());

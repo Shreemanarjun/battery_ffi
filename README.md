@@ -26,6 +26,8 @@ A comprehensive Flutter plugin for real-time battery monitoring across platforms
 
 ## 📦 Installation
 
+### Basic Setup
+
 Add this to your package's `pubspec.yaml` file:
 
 ```yaml
@@ -39,13 +41,16 @@ Then run:
 flutter pub get
 ```
 
-## 🔧 Platform Setup
+### Android Setup
 
-### Android
+**Minimum Requirements:**
+- Android API level 21+ (Android 5.0)
+- No additional permissions required
+- Standard Android BatteryManager APIs
 
-No additional permissions required. The plugin uses standard Android BatteryManager APIs that are available to all applications without special permissions.
+**Optional: Background Monitoring**
 
-**Background Monitoring**: Stream updates may be limited when the app is in the background or the device screen is off due to Android's battery optimization features. For continuous background monitoring, use wake locks:
+For continuous battery monitoring when the app is backgrounded or screen is off:
 
 ```dart
 // Acquire wake lock for continuous monitoring
@@ -53,21 +58,94 @@ BatteryFFI.instance.acquireWakeLock();
 
 // Your battery monitoring code here...
 
-// Release wake lock when done
+// Always release wake lock when done to save battery
 BatteryFFI.instance.releaseWakeLock();
 ```
 
-**Note**: Wake locks prevent the device from entering deep sleep modes. Use them sparingly and always release them to avoid battery drain.
+⚠️ **Important**: Wake locks prevent device sleep. Always release them promptly to avoid battery drain.
 
-### iOS
+### iOS Setup
 
-No additional setup required - iOS permissions are handled automatically.
+No additional setup required. iOS permissions are handled automatically.
 
-### Windows/macOS/Linux
+**Note**: iOS provides limited battery information due to platform restrictions.
 
-No additional setup required for desktop platforms.
+### Desktop Setup (Windows/macOS/Linux)
+
+No additional setup required. Desktop platforms provide basic battery information where available.
+
+### Web Setup
+
+Limited support using the deprecated Battery Status API. Consider using alternative approaches for web applications.
+
+## 🔧 Platform-Specific Configuration
+
+### Android Manifest (Optional)
+
+If you need to declare wake lock usage for Play Store transparency:
+
+```xml
+<!-- AndroidManifest.xml -->
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+
+<!-- Optional: Declare wake lock usage -->
+<application>
+    <meta-data
+        android:name="android.suppressUnsupportedCompileSdk"
+        android:value="34" />
+</application>
+```
+
+### iOS Info.plist (Optional)
+
+```xml
+<!-- ios/Runner/Info.plist -->
+<key>UIBackgroundModes</key>
+<array>
+    <string>processing</string>
+</array>
+```
+
+### Build Configuration
+
+Ensure your `android/app/build.gradle` has:
+
+```gradle
+android {
+    defaultConfig {
+        minSdkVersion 21
+        targetSdkVersion 34
+    }
+}
+```
 
 ## 📚 Quick Start
+
+### What Does `initialize()` Do?
+
+The `initialize()` method performs platform-specific setup to prepare the battery monitoring system:
+
+**On Android:**
+- Loads JNI (Java Native Interface) libraries
+- Registers Android `BroadcastReceiver` for battery change events
+- Sets up JNI callback mechanisms for real-time updates
+- Resets any stale state from previous app runs
+- Initializes wake lock management system
+
+**On iOS:**
+- Sets up system battery monitoring APIs
+- Configures background processing permissions
+- Prepares for battery state change notifications
+
+**On Desktop/Web:**
+- Initializes platform-specific battery APIs
+- Sets up fallback mechanisms for unsupported features
+
+**Why Required:**
+- Ensures proper resource allocation before use
+- Prevents crashes from uninitialized JNI callbacks
+- Sets up platform-specific monitoring infrastructure
+- Must be called before accessing any battery properties
 
 ### Basic Usage
 
@@ -75,14 +153,13 @@ No additional setup required for desktop platforms.
 import 'package:battery_ffi/battery_ffi.dart';
 
 void main() async {
-  // Initialize the battery monitor
+  // Initialize the battery monitor (REQUIRED)
   await BatteryFFI.instance.initialize();
 
-  // Get current battery level
+  // Now you can safely access battery information
   final level = BatteryFFI.instance.batteryLevel;
   print('Battery Level: $level%');
 
-  // Get battery state
   final state = BatteryFFI.instance.batteryState;
   print('Battery State: ${state?.displayName}');
 
@@ -462,6 +539,324 @@ Different platforms may provide different levels of information:
 - **iOS**: Limited information due to platform restrictions
 - **Desktop**: Basic information where available
 - **Web**: Limited support (deprecated Battery Status API)
+
+## 🚨 Common Errors & Troubleshooting
+
+### Android Issues
+
+#### "Callback invoked after it has been deleted" Crash
+
+**Symptoms:**
+- App crashes with `SIGABRT` on startup or restart
+- Error: "Callback invoked after it has been deleted"
+- Fatal signal 6 in JNI layer
+
+**Cause:**
+JNI callbacks being invoked after Dart objects are garbage collected.
+
+**Solution:**
+This is automatically handled by the plugin. No user action required.
+
+**Prevention:**
+- Always call `BatteryFFI.instance.dispose()` in app lifecycle
+- The plugin automatically resets state on app restart
+
+#### "JNI ERROR (app bug): accessed stale global reference" Warning
+
+**Symptoms:**
+- Warning messages in Android logs
+- No functional impact but concerning logs
+
+**Cause:**
+Improper JNI reference management.
+
+**Solution:**
+This is automatically handled by the plugin. The warning is harmless.
+
+#### Wake Lock Not Working
+
+**Symptoms:**
+- `acquireWakeLock()` doesn't prevent app suspension
+- Background monitoring stops when screen turns off
+
+**Cause:**
+- Wake lock released too early
+- Android battery optimization killing the app
+- Incorrect wake lock usage
+
+**Solutions:**
+```dart
+// 1. Ensure proper wake lock lifecycle
+BatteryFFI.instance.acquireWakeLock();
+// ... do background work ...
+BatteryFFI.instance.releaseWakeLock();
+
+// 2. Check if wake lock was acquired
+if (BatteryFFI.instance.isWakeLockHeld) {
+  print('Wake lock active');
+}
+
+// 3. For Android 6.0+, check battery optimization
+// Go to Settings > Apps > Your App > Battery > Don't optimize
+```
+
+#### Battery Data Shows -1 or Incorrect Values
+
+**Symptoms:**
+- Battery level shows -1
+- Temperature/voltage readings are wrong
+- Charging information unavailable
+
+**Cause:**
+- Device doesn't support certain battery APIs
+- Battery service temporarily unavailable
+- Android version compatibility issues
+
+**Solutions:**
+```dart
+// Check data source indicators
+final battery = BatteryFFI.instance;
+print('Current from API: ${battery.isChargingCurrentFromApi}');
+print('Capacity from API: ${battery.isBatteryCapacityFromApi}');
+
+// Handle unavailable data gracefully
+final level = battery.batteryLevel;
+if (level == -1) {
+  print('Battery level unavailable');
+} else {
+  print('Battery level: $level%');
+}
+```
+
+### iOS Issues
+
+#### Limited Battery Information
+
+**Symptoms:**
+- Only basic battery level available
+- No temperature, voltage, or detailed charging info
+
+**Cause:**
+iOS platform restrictions limit battery API access.
+
+**Solution:**
+This is expected behavior. iOS provides minimal battery information for privacy reasons.
+
+```dart
+// iOS will only provide basic information
+final level = BatteryFFI.instance.batteryLevel; // ✅ Works
+final temp = BatteryFFI.instance.batteryTemperature; // ❌ Limited/unavailable
+```
+
+### General Issues
+
+#### "Platform not supported" Error
+
+**Symptoms:**
+- `BatteryException` with `BatteryErrorType.unsupportedPlatform`
+- Plugin fails to initialize
+
+**Cause:**
+Running on an unsupported platform or missing platform implementation.
+
+**Solutions:**
+```dart
+try {
+  await BatteryFFI.instance.initialize();
+} on BatteryException catch (e) {
+  if (e.type == BatteryErrorType.unsupportedPlatform) {
+    // Show platform not supported message
+    print('Battery monitoring not available on this platform');
+    // Provide fallback UI or disable battery features
+  }
+}
+```
+
+#### Memory Leaks
+
+**Symptoms:**
+- App memory usage increases over time
+- Performance degradation during long battery monitoring sessions
+
+**Cause:**
+Not properly canceling stream subscriptions or disposing resources.
+
+**Solutions:**
+```dart
+class BatteryMonitor extends State<StatefulWidget> {
+  StreamSubscription? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = BatteryFFI.instance.onBatteryStateChanged.listen((state) {
+      // Handle updates
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel(); // Always cancel subscriptions
+    BatteryFFI.instance.dispose(); // Clean up resources
+    super.dispose();
+  }
+}
+```
+
+#### Stream Not Updating
+
+**Symptoms:**
+- Stream listeners not receiving updates
+- UI not refreshing with new battery data
+
+**Cause:**
+- Streams paused but not resumed
+- Subscription canceled accidentally
+- Platform-specific stream limitations
+
+**Solutions:**
+```dart
+// Check if streams are paused
+BatteryFFI.instance.resumeStreams();
+
+// Recreate subscription if needed
+_subscription = BatteryFFI.instance.onBatteryStateChanged.listen((state) {
+  setState(() => _currentState = state);
+});
+
+// For Android background limitations
+if (Platform.isAndroid) {
+  // Use wake locks for background monitoring
+  BatteryFFI.instance.acquireWakeLock();
+}
+```
+
+#### Compilation Errors
+
+**Symptoms:**
+- Build fails with JNI-related errors
+- Missing symbol errors
+- Gradle build issues
+
+**Common Causes & Solutions:**
+
+1. **Missing JniGen Generation:**
+```bash
+# Regenerate JNI bindings
+flutter pub run jnigen --config jnigen.yaml
+```
+
+2. **Android NDK Issues:**
+```gradle
+// android/app/build.gradle
+android {
+    ndkVersion "25.1.8937393" // Use compatible NDK version
+}
+```
+
+3. **ProGuard/R8 Issues:**
+```gradle
+// android/app/build.gradle
+buildTypes {
+    release {
+        minifyEnabled true
+        proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+    }
+}
+```
+
+```proguard
+# proguard-rules.pro
+-keep class com.example.battery_ffi.** { *; }
+-keep class battery_ffi.** { *; }
+```
+
+### Performance Issues
+
+#### High CPU Usage
+
+**Symptoms:**
+- Battery drains faster than expected
+- Device gets hot during monitoring
+- App uses excessive CPU
+
+**Solutions:**
+```dart
+// 1. Pause streams during rapid operations
+BatteryFFI.instance.pauseStreams();
+// Perform rapid updates...
+BatteryFFI.instance.resumeStreams();
+
+// 2. Use direct property access instead of streams for one-time reads
+final level = BatteryFFI.instance.batteryLevel; // Faster than streams
+
+// 3. Limit update frequency
+Timer.periodic(Duration(seconds: 30), (_) {
+  // Update every 30 seconds instead of real-time
+  final level = BatteryFFI.instance.batteryLevel;
+  setState(() => _batteryLevel = level);
+});
+```
+
+#### UI Freezing
+
+**Symptoms:**
+- App becomes unresponsive during battery operations
+- Main thread blocked
+
+**Cause:**
+Heavy operations on main thread.
+
+**Solutions:**
+```dart
+// Use async operations off main thread
+Future<void> _updateBatteryInfo() async {
+  final level = await compute((_) => BatteryFFI.instance.batteryLevel, null);
+  setState(() => _batteryLevel = level);
+}
+```
+
+## ❓ FAQ
+
+### Q: Why do I need to call `initialize()`?
+
+**A:** The `initialize()` method sets up platform-specific resources (JNI on Android, system APIs on other platforms). It ensures proper resource allocation and prepares the monitoring system.
+
+### Q: Can I use this plugin in background services?
+
+**A:** On Android, yes - use wake locks for continuous monitoring. On iOS and other platforms, background monitoring is limited by platform restrictions.
+
+### Q: Why are some values -1 or unavailable?
+
+**A:** Some battery information may not be available on certain devices or Android versions. The plugin provides data source indicators to show when values are estimated vs from APIs.
+
+### Q: How often do streams update?
+
+**A:** Streams update when Android's `ACTION_BATTERY_CHANGED` broadcast is fired, typically when battery level changes by 1% or charging state changes.
+
+### Q: Is this plugin compatible with Flutter's null safety?
+
+**A:** Yes, the plugin is fully null-safe and requires Dart 2.12+.
+
+### Q: Can I use multiple instances simultaneously?
+
+**A:** No, use the singleton `BatteryFFI.instance`. Multiple instances would conflict with JNI resources.
+
+### Q: What happens if I forget to call `dispose()`?
+
+**A:** Resources may not be cleaned up properly, potentially causing memory leaks or continued battery drain from wake locks.
+
+### Q: Why are wake locks Android-only?
+
+**A:** Wake locks are an Android-specific power management feature. Other platforms handle background processing differently.
+
+### Q: Can I monitor battery temperature?
+
+**A:** Yes, on supported devices. Check `BatteryFFI.instance.batteryTemperature` (returns Celsius).
+
+### Q: How accurate are the charging current readings?
+
+**A:** Accuracy depends on device and Android version. Use `isChargingCurrentFromApi` to check if the value comes from device APIs or is estimated.
 
 ## 🏗️ Architecture
 
