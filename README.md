@@ -1,7 +1,7 @@
 # Battery FFI
 
 <p align="center">
-  <img src="https://zmozkivkhopoeutpnnum.supabase.co/storage/v1/object/public/images/batte/battery_ffi_white.png" alt="Battery FFI Logo" width="200"/>
+  <img src="https://zmozkivkhopoeutpnnum.supabase.co/storage/v1/object/public/images/batte/battery_c_ffi.png" alt="Battery FFI Logo" width="200"/>
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  battery_ffi: ^1.0.0
+  battery_ffi: ^0.0.1
 ```
 
 Then run:
