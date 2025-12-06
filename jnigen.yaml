@@ -14,6 +14,9 @@ source_path:
 
 classes:
   - 'com.example.battery_ffi.BatterySpec'
+  - 'com.example.battery_ffi.BatteryState'
+  - 'com.example.battery_ffi.BatteryStateCallback'
+  - 'com.example.battery_ffi.BatteryHealth'
 
 android_sdk_config:
   add_gradle_deps: true

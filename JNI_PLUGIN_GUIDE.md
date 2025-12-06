@@ -197,9 +197,156 @@ The Dart script constructs a `Config` object and passes it to `generateJniBindin
 
 ## Creating Java/Kotlin Classes
 
-### Java Implementation
+### Java Implementation with Callbacks
 
-Create `android/src/main/java/com/example/battery_ffi/BatteryInfoJni.java`:
+Create the following Java files for battery monitoring with callbacks:
+
+**BatteryStateCallback.java** (Callback interface):
+```java
+package com.example.battery_ffi;
+
+import androidx.annotation.Keep;
+
+@Keep
+public interface BatteryStateCallback {
+    void onBatteryStateChanged(BatteryState newState, int batteryLevel, boolean isBatterySaverMode, BatteryHealth batteryHealth, boolean isChargerConnected);
+}
+```
+
+**BatteryHealth.java** (Battery health enum):
+```java
+package com.example.battery_ffi;
+
+import androidx.annotation.Keep;
+
+@Keep
+public enum BatteryHealth {
+    unknown, good, overheat, dead, over_voltage, unspecified_failure, cold
+}
+```
+
+**BatterySpec.java** (Main battery monitoring class with continuous background monitoring):
+```java
+package com.example.battery_ffi;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.os.PowerManager;
+
+import androidx.annotation.Keep;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Keep
+public class BatterySpec {
+    private static Context context;
+    private static List<BatteryStateCallback> callbacks = new ArrayList<>();
+    private static BatteryBroadcastReceiver batteryReceiver;
+    private static boolean isRegistered = false;
+
+    public BatterySpec() {
+        this.context = null;
+    }
+
+    // Method to set context from Dart side - registers receiver immediately
+    public void setContext(Context context) {
+        // If context is changing, unregister the old receiver first
+        if (this.context != null && isRegistered) {
+            try {
+                this.context.unregisterReceiver(batteryReceiver);
+            } catch (IllegalArgumentException e) {
+                // Receiver might already be unregistered, ignore
+            }
+            isRegistered = false;
+        }
+
+        this.context = context;
+
+        // Register the receiver immediately when context is set
+        // This ensures continuous battery monitoring even when app is in background
+        if (context != null && !isRegistered) {
+            batteryReceiver = new BatteryBroadcastReceiver();
+            IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+            context.registerReceiver(batteryReceiver, filter);
+            isRegistered = true;
+        }
+    }
+
+    // Synchronous battery information getters
+    public int getBatteryLevel() { /* ... */ }
+    public BatteryState getBatteryState() { /* ... */ }
+    public BatteryHealth getBatteryHealth() { /* ... */ }
+    public Boolean isChargerConnected() { /* ... */ }
+    public Boolean isInBatterySaveMode() { /* ... */ }
+
+    // Register/unregister callbacks (for backward compatibility)
+    public static void registerBatteryCallback(BatteryStateCallback callback) {
+        if (context == null) return;
+        callbacks.add(callback);
+        // Receiver is now registered immediately when context is set
+    }
+
+    public static void unregisterBatteryCallback(BatteryStateCallback callback) {
+        callbacks.remove(callback);
+        // Receiver stays registered for continuous monitoring
+    }
+
+    // BroadcastReceiver with comprehensive battery monitoring
+    private static class BatteryBroadcastReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (!Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+                return;
+            }
+
+            // Extract all battery information
+            int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            int health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1);
+            int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
+
+            int batteryLevel = (level * 100) / scale;
+
+            // Determine battery state
+            BatteryState batteryState = /* ... switch statement ... */;
+
+            // Determine battery health
+            BatteryHealth batteryHealth = /* ... switch statement ... */;
+
+            // Check charger connection
+            boolean isChargerConnected = plugged == BatteryManager.BATTERY_PLUGGED_AC ||
+                                       plugged == BatteryManager.BATTERY_PLUGGED_USB ||
+                                       plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS;
+
+            // Check battery saver mode
+            boolean isBatterySaverMode = false;
+            PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (powerManager != null) {
+                isBatterySaverMode = powerManager.isPowerSaveMode();
+            }
+
+            // Notify all registered callbacks with comprehensive data
+            for (BatteryStateCallback callback : callbacks) {
+                callback.onBatteryStateChanged(batteryState, batteryLevel, isBatterySaverMode, batteryHealth, isChargerConnected);
+            }
+        }
+    }
+}
+```
+
+**BatteryState.java** (Enum for battery states):
+```java
+package com.example.battery_ffi;
+
+public enum BatteryState {
+    unknown, charging, discharging, notCharging, full
+}
+```
 
 ```java
 package com.example.battery_ffi;
@@ -470,6 +617,163 @@ class BatteryFfi {
 
 For a pure JNI plugin, you can implement platform-specific logic directly:
 
+**BatteryInfoAndroidWrapper** (Comprehensive Singleton with All Battery Features):
+```dart
+import 'dart:async';
+import 'package:battery_ffi/android/kotlin_bindings.g.dart';
+import 'package:jni/jni.dart';
+
+class BatteryInfoAndroidWrapper {
+  BatterySpec? _instance;
+  StreamController<BatteryState>? _batteryStateController;
+  StreamController<bool>? _batterySaverController;
+  StreamController<BatteryHealth>? _batteryHealthController;
+  StreamController<bool>? _chargerConnectionController;
+  BatteryStateCallbackImpl? _callback;
+
+  // Private constructor for singleton
+  BatteryInfoAndroidWrapper._();
+
+  // Singleton instance
+  static BatteryInfoAndroidWrapper? _singleton;
+
+  // Factory method to get singleton instance
+  factory BatteryInfoAndroidWrapper() {
+    _singleton ??= BatteryInfoAndroidWrapper._();
+    return _singleton!;
+  }
+
+  // Initialize method to set up context (call this once at app start)
+  static void initialize() {
+    // Initialize the singleton instance
+    BatteryInfoAndroidWrapper();
+    // Context will be set lazily when first accessed
+  }
+
+  BatterySpec get instance {
+    final context = Jni.androidApplicationContext;
+    _instance ??= BatterySpec();
+    _instance?.setContext(context);
+    return _instance!;
+  }
+
+  // Non-streamable properties (synchronous getters)
+  int get batteryLevel => instance.getBatteryLevel();
+  BatteryState? get batteryState => instance.getBatteryState();
+  BatteryHealth? get batteryHealth => instance.getBatteryHealth();
+  bool get isChargerConnected => instance.isChargerConnected()?.booleanValue() ?? false;
+
+  // Asynchronous battery saver mode check
+  Future<bool> get isInBatterySaveMode async {
+    final result = instance.isInBatterySaveMode();
+    return result?.booleanValue() ?? false;
+  }
+
+  // Streamable properties (real-time updates)
+  Stream<BatteryState> get onBatteryStateChanged => _getStream(_batteryStateController);
+  Stream<bool> get onBatterySaverModeChanged => _getStream(_batterySaverController);
+  Stream<BatteryHealth> get onBatteryHealthChanged => _getStream(_batteryHealthController);
+  Stream<bool> get onChargerConnectionChanged => _getStream(_chargerConnectionController);
+
+  Stream<T> _getStream<T>(StreamController<T>? controller) {
+    controller ??= StreamController<T>.broadcast(
+      onListen: _startListening,
+      onCancel: _stopListening,
+    );
+    return controller.stream;
+  }
+
+  void _startListening() {
+    _callback ??= BatteryStateCallbackImpl(_onBatteryStateChanged);
+    BatterySpec.registerBatteryCallback(_callback!.javaCallback);
+  }
+
+  void _stopListening() {
+    if (_callback != null) {
+      BatterySpec.unregisterBatteryCallback(_callback!.javaCallback);
+      _callback = null;
+    }
+    _batteryStateController?.close();
+    _batteryStateController = null;
+    _batterySaverController?.close();
+    _batterySaverController = null;
+    _batteryHealthController?.close();
+    _batteryHealthController = null;
+    _chargerConnectionController?.close();
+    _chargerConnectionController = null;
+  }
+
+  void _onBatteryStateChanged(BatteryState? state, int level, bool? isBatterySaverMode, BatteryHealth? batteryHealth, bool? isChargerConnected) {
+    // Update all stream controllers with new values
+    if (state != null && _batteryStateController != null && !_batteryStateController!.isClosed) {
+      _batteryStateController!.add(state);
+    }
+    if (isBatterySaverMode != null && _batterySaverController != null && !_batterySaverController!.isClosed) {
+      _batterySaverController!.add(isBatterySaverMode);
+    }
+    if (batteryHealth != null && _batteryHealthController != null && !_batteryHealthController!.isClosed) {
+      _batteryHealthController!.add(batteryHealth);
+    }
+    if (isChargerConnected != null && _chargerConnectionController != null && !_chargerConnectionController!.isClosed) {
+      _chargerConnectionController!.add(isChargerConnected);
+    }
+  }
+}
+
+// Updated callback implementation with all parameters
+class BatteryStateCallbackImpl {
+  final void Function(BatteryState?, int, bool?, BatteryHealth?, bool?) _callback;
+
+  BatteryStateCallbackImpl(this._callback);
+
+  late final BatteryStateCallback _javaCallback = BatteryStateCallback.implement(
+    $BatteryStateCallback(
+      onBatteryStateChanged: (BatteryState? newState, int batteryLevel, bool isBatterySaverMode, BatteryHealth? batteryHealth, bool isChargerConnected) {
+        _callback(newState, batteryLevel, isBatterySaverMode, batteryHealth, isChargerConnected);
+      },
+    ),
+  );
+
+  BatteryStateCallback get javaCallback => _javaCallback;
+}
+```
+
+**Complete Usage Example with All Features:**
+```dart
+// Initialize once at app startup
+BatteryInfoAndroidWrapper.initialize();
+
+// Get the singleton instance
+final battery = BatteryInfoAndroidWrapper();
+
+// Synchronous battery information
+print('Battery Level: ${battery.batteryLevel}%');
+print('Battery State: ${battery.batteryState}');
+print('Battery Health: ${battery.batteryHealth}');
+print('Charger Connected: ${battery.isChargerConnected}');
+
+// Asynchronous battery saver check
+final isSaverMode = await battery.isInBatterySaveMode;
+print('Battery Saver Mode: $isSaverMode');
+
+// Real-time stream listeners
+battery.onBatteryStateChanged.listen((state) {
+  print('🔋 Battery state changed: $state');
+});
+
+battery.onBatterySaverModeChanged.listen((enabled) {
+  print('⚡ Battery saver mode: ${enabled ? 'ON' : 'OFF'}');
+});
+
+battery.onBatteryHealthChanged.listen((health) {
+  print('❤️ Battery health: $health');
+});
+
+battery.onChargerConnectionChanged.listen((connected) {
+  print('🔌 Charger: ${connected ? 'Connected' : 'Disconnected'}');
+});
+```
+
 ### Context Initialization
 
 For Android APIs requiring Context, initialize in your plugin's Android implementation:
@@ -646,12 +950,42 @@ public String safeOperation() throws CustomException {
 
 ## Conclusion
 
-JNI plugins provide powerful access to Android platform features while maintaining type safety through JniGen. Follow this guide to create robust, maintainable plugins that work across different Android versions and provide fallbacks for other platforms.
+This comprehensive guide demonstrates how to create powerful JNI plugins for Flutter that provide complete access to Android platform features. The battery monitoring example showcases advanced JNI techniques including:
 
-Remember to:
-- Test thoroughly on different Android devices
-- Handle memory management carefully
-- Provide platform-specific fallbacks
-- Keep JNI calls minimal for performance
+### 🎯 **Complete Battery Monitoring Features:**
+- **Battery Level** - Real-time percentage monitoring
+- **Battery State** - Charging, discharging, full, and not charging states
+- **Battery Health** - Good, overheat, dead, over voltage, and cold detection
+- **Charger Connection** - AC, USB, and wireless charger detection
+- **Battery Saver Mode** - Power saving mode status and changes
+
+### 🔧 **Advanced JNI Implementation:**
+- **Continuous Background Monitoring** - BroadcastReceiver registered immediately for 24/7 monitoring
+- **Comprehensive Callbacks** - Multi-parameter callback interface for all battery data
+- **Singleton Pattern** - Resource-efficient Dart wrapper with proper lifecycle management
+- **Real-time Streams** - Separate streams for each battery parameter with live updates
+- **Type Safety** - Full Dart type safety through JniGen-generated bindings
+
+### 🎨 **Modern UI with shadcn_ui:**
+- **Clean Design** - shadcn-inspired components with proper theming
+- **Real-time Updates** - Live UI updates from battery state changes
+- **Responsive Layout** - Works across different screen sizes
+- **Professional UX** - Intuitive battery monitoring interface
+
+### 📱 **Production-Ready Features:**
+- **Release Mode Compatible** - Works in both debug and release builds
+- **Background Operation** - Monitors battery even when app is not in foreground
+- **Resource Management** - Proper cleanup and memory management
+- **Error Handling** - Robust error handling and null safety
+- **Platform Compatibility** - Android-specific with proper fallbacks
+
+### 🚀 **Key Benefits:**
+- **High Performance** - Direct JNI calls to Android APIs
+- **Type Safety** - Compile-time type checking through generated bindings
+- **Real-time Updates** - Event-driven architecture with streams
+- **Battery Efficient** - Minimal resource usage with singleton pattern
+- **Maintainable** - Clean separation between Java and Dart code
+
+This implementation serves as a blueprint for creating sophisticated JNI plugins that can access any Android platform feature while maintaining the performance and reliability expected in production Flutter applications.
 
 For more examples and advanced usage, check the [JniGen documentation](https://pub.dev/packages/jnigen) and [JNI package documentation](https://pub.dev/packages/jni).

@@ -1,14 +1,23 @@
 name: battery_ffi
-description: "A new Flutter FFI plugin project."
-version: 0.0.1
-homepage:
+description: "A comprehensive Flutter plugin for real-time battery monitoring across platforms using FFI/JNI for optimal performance."
+version: 1.0.0
+homepage: https://www.shreeman.dev
+repository: https://github.com/Shreemanarjun/battery_ffi
+issue_tracker: https://github.com/Shreemanarjun/battery_ffi/issues
+license: MIT
+topics:
+ - battery
+ - battery-monitoring
+ - power-management
+ - ffi
+ - jni
+ - system-info
 
 environment:
   sdk: ^3.10.3
   flutter: '>=3.3.0'
 
 dependencies:
-  battery_plus_platform_interface: ^2.0.1
   flutter:
     sdk: flutter
   jni: ^0.15.2
@@ -51,5 +60,3 @@ flutter:
       #   ffiPlugin: true
       # windows:
       #   ffiPlugin: true
-
-
