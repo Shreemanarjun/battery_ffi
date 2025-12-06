@@ -21,34 +21,54 @@ class WebBatteryMonitor implements BatteryFFI {
   }
 
   @override
-  int get batteryLevel => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  int get batteryLevel => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  BatteryState? get batteryState => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  BatteryState? get batteryState => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  BatteryHealth? get batteryHealth => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  BatteryHealth? get batteryHealth => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  bool get isChargerConnected => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  bool get isChargerConnected => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  double get batteryTemperature => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  double get batteryTemperature => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  double get batteryVoltage => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  double get batteryVoltage => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  int get maxChargingCurrent => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  int get maxChargingCurrent => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  int get batteryCapacity => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  int get batteryCapacity => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  int get chargingSpeed => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  int get chargingSpeed => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  String get chargingType => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  String get chargingType => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
   bool get isChargingCurrentFromApi => false;
@@ -60,19 +80,33 @@ class WebBatteryMonitor implements BatteryFFI {
   bool get isBatteryCapacityFromApi => false;
 
   @override
-  Future<bool> get isInBatterySaveMode => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  Future<bool> get isInBatterySaveMode => throw BatteryException.apiUnavailable(
+    'Battery Status API not available on web',
+  );
 
   @override
-  Stream<BatteryState> get onBatteryStateChanged => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  Stream<BatteryState> get onBatteryStateChanged =>
+      throw BatteryException.apiUnavailable(
+        'Battery Status API not available on web',
+      );
 
   @override
-  Stream<bool> get onBatterySaverModeChanged => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  Stream<bool> get onBatterySaverModeChanged =>
+      throw BatteryException.apiUnavailable(
+        'Battery Status API not available on web',
+      );
 
   @override
-  Stream<BatteryHealth> get onBatteryHealthChanged => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  Stream<BatteryHealth> get onBatteryHealthChanged =>
+      throw BatteryException.apiUnavailable(
+        'Battery Status API not available on web',
+      );
 
   @override
-  Stream<bool> get onChargerConnectionChanged => throw BatteryException.apiUnavailable('Battery Status API not available on web');
+  Stream<bool> get onChargerConnectionChanged =>
+      throw BatteryException.apiUnavailable(
+        'Battery Status API not available on web',
+      );
 
   @override
   void pauseStreams() {

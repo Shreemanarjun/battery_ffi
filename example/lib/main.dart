@@ -30,7 +30,8 @@ class BatteryMonitorHomePage extends StatefulWidget {
   State<BatteryMonitorHomePage> createState() => _BatteryMonitorHomePageState();
 }
 
-class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage> with WidgetsBindingObserver {
+class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage>
+    with WidgetsBindingObserver {
   final BatteryInfoAndroidWrapper _battery = BatteryInfoAndroidWrapper();
 
   @override
@@ -93,7 +94,10 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage> with Wi
                         ],
                       ),
                       const SizedBox(height: 16),
-                      ShadProgress(value: _battery.batteryLevel / 100, minHeight: 8),
+                      ShadProgress(
+                        value: _battery.batteryLevel / 100,
+                        minHeight: 8,
+                      ),
                     ],
                   ),
                 ),
@@ -112,9 +116,9 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage> with Wi
               const SizedBox(height: 8),
               Text(
                 'These values update automatically when battery conditions change',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.blue.shade700,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.blue.shade700),
               ),
               const SizedBox(height: 16),
 
@@ -133,9 +137,9 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage> with Wi
               const SizedBox(height: 8),
               Text(
                 'These are the current values at the time of access',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.orange.shade700,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.orange.shade700),
               ),
               const SizedBox(height: 16),
 
@@ -165,7 +169,9 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage> with Wi
                         '🔄 Streamable properties provide real-time updates via BroadcastReceiver callbacks.\n'
                         '📊 Non-streamable properties return current values synchronously.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: ShadTheme.of(context).colorScheme.mutedForeground,
+                          color: ShadTheme.of(
+                            context,
+                          ).colorScheme.mutedForeground,
                         ),
                       ),
                     ],

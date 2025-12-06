@@ -10,7 +10,9 @@ import '../../exceptions/battery_exception.dart';
 class StubBatteryMonitor implements BatteryFFI {
   @override
   Future<void> initialize() async {
-    throw BatteryException.unsupportedPlatform('Current platform not supported');
+    throw BatteryException.unsupportedPlatform(
+      'Current platform not supported',
+    );
   }
 
   @override
@@ -19,58 +21,102 @@ class StubBatteryMonitor implements BatteryFFI {
   }
 
   @override
-  int get batteryLevel => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  int get batteryLevel => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  BatteryState? get batteryState => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  BatteryState? get batteryState => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  BatteryHealth? get batteryHealth => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  BatteryHealth? get batteryHealth =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  bool get isChargerConnected => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  bool get isChargerConnected => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  double get batteryTemperature => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  double get batteryTemperature => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  double get batteryVoltage => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  double get batteryVoltage => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  int get maxChargingCurrent => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  int get maxChargingCurrent => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  int get batteryCapacity => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  int get batteryCapacity => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  int get chargingSpeed => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  int get chargingSpeed => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  String get chargingType => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  String get chargingType => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  bool get isChargingCurrentFromApi => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  bool get isChargingCurrentFromApi =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  bool get isChargingSpeedFromApi => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  bool get isChargingSpeedFromApi => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
-  bool get isBatteryCapacityFromApi => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  bool get isBatteryCapacityFromApi =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  Future<bool> get isInBatterySaveMode => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  Future<bool> get isInBatterySaveMode =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  Stream<BatteryState> get onBatteryStateChanged => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  Stream<BatteryState> get onBatteryStateChanged =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  Stream<bool> get onBatterySaverModeChanged => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  Stream<bool> get onBatterySaverModeChanged =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  Stream<BatteryHealth> get onBatteryHealthChanged => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  Stream<BatteryHealth> get onBatteryHealthChanged =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
-  Stream<bool> get onChargerConnectionChanged => throw BatteryException.unsupportedPlatform('Current platform not supported');
+  Stream<bool> get onChargerConnectionChanged =>
+      throw BatteryException.unsupportedPlatform(
+        'Current platform not supported',
+      );
 
   @override
   void pauseStreams() {

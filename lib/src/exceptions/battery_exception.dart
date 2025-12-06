@@ -47,7 +47,8 @@ class BatteryException implements Exception {
     return BatteryException(
       'Battery monitoring is not supported on platform: $platform',
       type: BatteryErrorType.unsupportedPlatform,
-      recoverySuggestion: 'This package requires a mobile or desktop platform with battery APIs.',
+      recoverySuggestion:
+          'This package requires a mobile or desktop platform with battery APIs.',
     );
   }
 
@@ -56,7 +57,8 @@ class BatteryException implements Exception {
     return BatteryException(
       'Battery permission denied: $permission',
       type: BatteryErrorType.permissionDenied,
-      recoverySuggestion: 'Grant battery permissions in app settings and restart the app.',
+      recoverySuggestion:
+          'Grant battery permissions in app settings and restart the app.',
     );
   }
 
@@ -66,7 +68,8 @@ class BatteryException implements Exception {
       'JNI communication error: $details',
       type: BatteryErrorType.jniError,
       details: details,
-      recoverySuggestion: 'Try restarting the app. If the problem persists, the device may have compatibility issues.',
+      recoverySuggestion:
+          'Try restarting the app. If the problem persists, the device may have compatibility issues.',
     );
   }
 
@@ -76,7 +79,8 @@ class BatteryException implements Exception {
       'Battery monitor initialization failed: $reason',
       type: BatteryErrorType.initializationFailed,
       details: reason,
-      recoverySuggestion: 'Ensure the device has battery monitoring capabilities and try again.',
+      recoverySuggestion:
+          'Ensure the device has battery monitoring capabilities and try again.',
     );
   }
 
@@ -85,7 +89,8 @@ class BatteryException implements Exception {
     return BatteryException(
       'Battery API unavailable: $apiName',
       type: BatteryErrorType.apiUnavailable,
-      recoverySuggestion: 'This feature may not be available on your device or Android version.',
+      recoverySuggestion:
+          'This feature may not be available on your device or Android version.',
     );
   }
 }

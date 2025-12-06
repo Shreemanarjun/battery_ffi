@@ -38,7 +38,7 @@ enum BatteryHealth {
         return BatteryHealth.good;
       case 'overheat':
       case 'over_heat':
-      return BatteryHealth.overheat;
+        return BatteryHealth.overheat;
       case 'dead':
         return BatteryHealth.dead;
       case 'over_voltage':

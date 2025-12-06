@@ -11,7 +11,8 @@ class StreamableBatterySection extends StatefulWidget {
   const StreamableBatterySection({super.key, required this.battery});
 
   @override
-  State<StreamableBatterySection> createState() => _StreamableBatterySectionState();
+  State<StreamableBatterySection> createState() =>
+      _StreamableBatterySectionState();
 }
 
 class _StreamableBatterySectionState extends State<StreamableBatterySection> {
@@ -59,52 +60,80 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     });
 
     // Set up stream subscriptions with throttling
-    _batteryStateSubscription = widget.battery.onBatteryStateChanged.listen((BatteryState state) {
-      _throttledUpdate(() {
-        if (mounted) {
-          setState(() {
-            _currentBatteryState = state;
-            _batteryLevel = widget.battery.batteryLevel;
-          });
-        }
-      }, _lastBatteryStateUpdate, 200); // 200ms throttle
+    _batteryStateSubscription = widget.battery.onBatteryStateChanged.listen((
+      BatteryState state,
+    ) {
+      _throttledUpdate(
+        () {
+          if (mounted) {
+            setState(() {
+              _currentBatteryState = state;
+              _batteryLevel = widget.battery.batteryLevel;
+            });
+          }
+        },
+        _lastBatteryStateUpdate,
+        200,
+      ); // 200ms throttle
     });
 
-    _batterySaverSubscription = widget.battery.onBatterySaverModeChanged.listen((bool isEnabled) {
-      _throttledUpdate(() {
-        if (mounted) {
-          setState(() {
-            _isBatterySaverMode = isEnabled;
-          });
-        }
-      }, _lastBatterySaverUpdate, 500); // 500ms throttle
+    _batterySaverSubscription = widget.battery.onBatterySaverModeChanged.listen(
+      (bool isEnabled) {
+        _throttledUpdate(
+          () {
+            if (mounted) {
+              setState(() {
+                _isBatterySaverMode = isEnabled;
+              });
+            }
+          },
+          _lastBatterySaverUpdate,
+          500,
+        ); // 500ms throttle
+      },
+    );
+
+    _batteryHealthSubscription = widget.battery.onBatteryHealthChanged.listen((
+      BatteryHealth health,
+    ) {
+      _throttledUpdate(
+        () {
+          if (mounted) {
+            setState(() {
+              _currentBatteryHealth = health;
+            });
+          }
+        },
+        _lastBatteryHealthUpdate,
+        1000,
+      ); // 1s throttle (health changes less frequently)
     });
 
-    _batteryHealthSubscription = widget.battery.onBatteryHealthChanged.listen((BatteryHealth health) {
-      _throttledUpdate(() {
-        if (mounted) {
-          setState(() {
-            _currentBatteryHealth = health;
-          });
-        }
-      }, _lastBatteryHealthUpdate, 1000); // 1s throttle (health changes less frequently)
-    });
-
-    _chargerConnectionSubscription = widget.battery.onChargerConnectionChanged.listen((bool isConnected) {
-      _throttledUpdate(() {
-        if (mounted) {
-          setState(() {
-            _isChargerConnected = isConnected;
-          });
-        }
-      }, _lastChargerConnectionUpdate, 300); // 300ms throttle
-    });
+    _chargerConnectionSubscription = widget.battery.onChargerConnectionChanged
+        .listen((bool isConnected) {
+          _throttledUpdate(
+            () {
+              if (mounted) {
+                setState(() {
+                  _isChargerConnected = isConnected;
+                });
+              }
+            },
+            _lastChargerConnectionUpdate,
+            300,
+          ); // 300ms throttle
+        });
   }
 
   // Throttled update method to prevent excessive UI updates
-  void _throttledUpdate(VoidCallback update, DateTime? lastUpdate, int throttleMs) {
+  void _throttledUpdate(
+    VoidCallback update,
+    DateTime? lastUpdate,
+    int throttleMs,
+  ) {
     final now = DateTime.now();
-    if (lastUpdate == null || now.difference(lastUpdate).inMilliseconds >= throttleMs) {
+    if (lastUpdate == null ||
+        now.difference(lastUpdate).inMilliseconds >= throttleMs) {
       update();
       // Update the corresponding last update time
       if (identical(lastUpdate, _lastBatteryStateUpdate)) {
@@ -158,10 +187,13 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
   IconData _getBatteryHealthIcon() {
     if (_currentBatteryHealth == null) return Icons.help_outline;
     if (_currentBatteryHealth == BatteryHealth.good) return Icons.check_circle;
-    if (_currentBatteryHealth == BatteryHealth.overheat) return Icons.thermostat;
+    if (_currentBatteryHealth == BatteryHealth.overheat)
+      return Icons.thermostat;
     if (_currentBatteryHealth == BatteryHealth.dead) return Icons.battery_alert;
-    if (_currentBatteryHealth == BatteryHealth.over_voltage) return Icons.flash_on;
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure) return Icons.error;
+    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+      return Icons.flash_on;
+    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+      return Icons.error;
     if (_currentBatteryHealth == BatteryHealth.cold) return Icons.ac_unit;
     return Icons.help_outline;
   }
@@ -171,8 +203,10 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     if (_currentBatteryHealth == BatteryHealth.good) return Colors.green;
     if (_currentBatteryHealth == BatteryHealth.overheat) return Colors.red;
     if (_currentBatteryHealth == BatteryHealth.dead) return Colors.red;
-    if (_currentBatteryHealth == BatteryHealth.over_voltage) return Colors.orange;
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure) return Colors.red;
+    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+      return Colors.orange;
+    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+      return Colors.red;
     if (_currentBatteryHealth == BatteryHealth.cold) return Colors.blue;
     return Colors.grey;
   }
@@ -182,8 +216,10 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     if (_currentBatteryHealth == BatteryHealth.good) return 'Good';
     if (_currentBatteryHealth == BatteryHealth.overheat) return 'Overheat';
     if (_currentBatteryHealth == BatteryHealth.dead) return 'Dead';
-    if (_currentBatteryHealth == BatteryHealth.over_voltage) return 'Over Voltage';
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure) return 'Failure';
+    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+      return 'Over Voltage';
+    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+      return 'Failure';
     if (_currentBatteryHealth == BatteryHealth.cold) return 'Cold';
     return 'Unknown';
   }
@@ -198,10 +234,7 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  _getBatteryIcon(),
-                  color: _getBatteryColor(),
-                ),
+                Icon(_getBatteryIcon(), color: _getBatteryColor()),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -292,7 +325,9 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
                       Text(
                         _isBatterySaverMode ? 'Enabled' : 'Disabled',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _isBatterySaverMode ? Colors.orange : Colors.grey,
+                          color: _isBatterySaverMode
+                              ? Colors.orange
+                              : Colors.grey,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -312,10 +347,7 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  _getBatteryHealthIcon(),
-                  color: _getBatteryHealthColor(),
-                ),
+                Icon(_getBatteryHealthIcon(), color: _getBatteryHealthColor()),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -364,7 +396,9 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
                       Text(
                         _isChargerConnected ? 'Connected' : 'Disconnected',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _isChargerConnected ? Colors.blue : Colors.grey,
+                          color: _isChargerConnected
+                              ? Colors.blue
+                              : Colors.grey,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

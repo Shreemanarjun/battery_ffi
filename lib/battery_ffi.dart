@@ -69,8 +69,6 @@
 /// - **Lifecycle awareness**: Automatic cleanup on app lifecycle events
 library;
 
-
-
 // Core API exports
 export 'src/battery_monitor.dart' show BatteryFFI;
 export 'src/models/battery_state.dart';

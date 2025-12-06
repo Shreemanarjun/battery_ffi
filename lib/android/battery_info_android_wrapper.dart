@@ -11,7 +11,8 @@ class BatteryInfoAndroidWrapper {
   StreamController<bool>? _chargerConnectionController;
   BatteryStateCallbackImpl? _callback;
   bool _isDisposed = false; // Flag to prevent double disposal
-  bool _isPaused = false; // Flag to pause stream updates during rapid operations
+  bool _isPaused =
+      false; // Flag to pause stream updates during rapid operations
 
   // Private constructor for singleton
   BatteryInfoAndroidWrapper._();
@@ -113,13 +114,20 @@ class BatteryInfoAndroidWrapper {
   int get batteryLevel => instance.getBatteryLevel();
   BatteryState? get batteryState => instance.getBatteryState();
   BatteryHealth? get batteryHealth => instance.getBatteryHealth();
-  bool get isChargerConnected => instance.isChargerConnected()?.booleanValue() ?? false;
-  double get batteryTemperature => instance.getBatteryTemperature() / 10.0; // Convert from tenths of degree Celsius
-  double get batteryVoltage => instance.getBatteryVoltage() / 1000.0; // Convert from millivolts to volts
+  bool get isChargerConnected =>
+      instance.isChargerConnected()?.booleanValue() ?? false;
+  double get batteryTemperature =>
+      instance.getBatteryTemperature() /
+      10.0; // Convert from tenths of degree Celsius
+  double get batteryVoltage =>
+      instance.getBatteryVoltage() / 1000.0; // Convert from millivolts to volts
   int get maxChargingCurrent => instance.getMaxChargingCurrent();
-  int get batteryCapacity => instance.getBatteryCapacity(); // in microampere-hours (μAh)
+  int get batteryCapacity =>
+      instance.getBatteryCapacity(); // in microampere-hours (μAh)
   int get chargingSpeed => instance.getChargingSpeed(); // in watts
-  String get chargingType => instance.getChargingType()?.toDartString() ?? 'None'; // AC, USB, Wireless, None
+  String get chargingType =>
+      instance.getChargingType()?.toDartString() ??
+      'None'; // AC, USB, Wireless, None
 
   // Data source indicators
   bool get isChargingCurrentFromApi => instance.isChargingCurrentFromApi();
@@ -214,27 +222,48 @@ class BatteryInfoAndroidWrapper {
     _chargerConnectionController = null;
   }
 
-  void _onBatteryStateChanged(BatteryState? state, int level, bool? isBatterySaverMode, BatteryHealth? batteryHealth, bool? isChargerConnected, int temperature, int voltage, int maxChargingCurrent, int batteryCapacity, int chargingSpeed, JString? chargingType) {
-    if (_isDisposed || _isPaused) return; // Don't process callbacks if disposed or paused
+  void _onBatteryStateChanged(
+    BatteryState? state,
+    int level,
+    bool? isBatterySaverMode,
+    BatteryHealth? batteryHealth,
+    bool? isChargerConnected,
+    int temperature,
+    int voltage,
+    int maxChargingCurrent,
+    int batteryCapacity,
+    int chargingSpeed,
+    JString? chargingType,
+  ) {
+    if (_isDisposed || _isPaused)
+      return; // Don't process callbacks if disposed or paused
 
     try {
       // Update battery state stream with error handling
-      if (state != null && _batteryStateController != null && !_batteryStateController!.isClosed) {
+      if (state != null &&
+          _batteryStateController != null &&
+          !_batteryStateController!.isClosed) {
         _batteryStateController!.add(state);
       }
 
       // Update battery saver mode stream with error handling
-      if (isBatterySaverMode != null && _batterySaverController != null && !_batterySaverController!.isClosed) {
+      if (isBatterySaverMode != null &&
+          _batterySaverController != null &&
+          !_batterySaverController!.isClosed) {
         _batterySaverController!.add(isBatterySaverMode);
       }
 
       // Update battery health stream with error handling
-      if (batteryHealth != null && _batteryHealthController != null && !_batteryHealthController!.isClosed) {
+      if (batteryHealth != null &&
+          _batteryHealthController != null &&
+          !_batteryHealthController!.isClosed) {
         _batteryHealthController!.add(batteryHealth);
       }
 
       // Update charger connection stream with error handling
-      if (isChargerConnected != null && _chargerConnectionController != null && !_chargerConnectionController!.isClosed) {
+      if (isChargerConnected != null &&
+          _chargerConnectionController != null &&
+          !_chargerConnectionController!.isClosed) {
         _chargerConnectionController!.add(isChargerConnected);
       }
     } catch (e) {
@@ -246,17 +275,56 @@ class BatteryInfoAndroidWrapper {
 
 // Implementation of the Java BatteryStateCallback interface
 class BatteryStateCallbackImpl {
-  final void Function(BatteryState?, int, bool?, BatteryHealth?, bool?, int, int, int, int, int, JString?) _callback;
+  final void Function(
+    BatteryState?,
+    int,
+    bool?,
+    BatteryHealth?,
+    bool?,
+    int,
+    int,
+    int,
+    int,
+    int,
+    JString?,
+  )
+  _callback;
 
   BatteryStateCallbackImpl(this._callback);
 
-  late final BatteryStateCallback _javaCallback = BatteryStateCallback.implement(
-    $BatteryStateCallback(
-      onBatteryStateChanged: (BatteryState? newState, int batteryLevel, bool isBatterySaverMode, BatteryHealth? batteryHealth, bool isChargerConnected, int temperature, int voltage, int maxChargingCurrent, int batteryCapacity, int chargingSpeed, JString? chargingType) {
-        _callback(newState, batteryLevel, isBatterySaverMode, batteryHealth, isChargerConnected, temperature, voltage, maxChargingCurrent, batteryCapacity, chargingSpeed, chargingType);
-      },
-    ),
-  );
+  late final BatteryStateCallback _javaCallback =
+      BatteryStateCallback.implement(
+        $BatteryStateCallback(
+          onBatteryStateChanged:
+              (
+                BatteryState? newState,
+                int batteryLevel,
+                bool isBatterySaverMode,
+                BatteryHealth? batteryHealth,
+                bool isChargerConnected,
+                int temperature,
+                int voltage,
+                int maxChargingCurrent,
+                int batteryCapacity,
+                int chargingSpeed,
+                JString? chargingType,
+              ) {
+                _callback(
+                  newState,
+                  batteryLevel,
+                  isBatterySaverMode,
+                  batteryHealth,
+                  isChargerConnected,
+                  temperature,
+                  voltage,
+                  maxChargingCurrent,
+                  batteryCapacity,
+                  chargingSpeed,
+                  chargingType,
+                );
+              },
+        ),
+      );
 
   BatteryStateCallback get javaCallback => _javaCallback;
 }

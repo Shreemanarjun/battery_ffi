@@ -8,10 +8,12 @@ class NonStreamableBatterySection extends StatefulWidget {
   const NonStreamableBatterySection({super.key, required this.battery});
 
   @override
-  State<NonStreamableBatterySection> createState() => _NonStreamableBatterySectionState();
+  State<NonStreamableBatterySection> createState() =>
+      _NonStreamableBatterySectionState();
 }
 
-class _NonStreamableBatterySectionState extends State<NonStreamableBatterySection> {
+class _NonStreamableBatterySectionState
+    extends State<NonStreamableBatterySection> {
   // Current synchronous values
   int _batteryLevel = 0;
   double _batteryTemperature = 0.0;
@@ -122,10 +124,7 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  Icons.battery_std,
-                  color: _getBatteryColor(),
-                ),
+                Icon(Icons.battery_std, color: _getBatteryColor()),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -174,7 +173,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                       Text(
                         '${_batteryTemperature.toStringAsFixed(1)}°C',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _batteryTemperature > 40 ? Colors.red : Colors.orange,
+                          color: _batteryTemperature > 40
+                              ? Colors.red
+                              : Colors.orange,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -194,10 +195,7 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  Icons.flash_on,
-                  color: Colors.purple,
-                ),
+                Icon(Icons.flash_on, color: Colors.purple),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -230,10 +228,7 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  Icons.bolt,
-                  color: Colors.amber,
-                ),
+                Icon(Icons.bolt, color: Colors.amber),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -247,13 +242,20 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: widget.battery.isChargingCurrentFromApi ? Colors.green : Colors.orange,
+                              color: widget.battery.isChargingCurrentFromApi
+                                  ? Colors.green
+                                  : Colors.orange,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.battery.isChargingCurrentFromApi ? 'API' : 'EST',
+                              widget.battery.isChargingCurrentFromApi
+                                  ? 'API'
+                                  : 'EST',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -264,7 +266,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                         ],
                       ),
                       Text(
-                        _maxChargingCurrent > 0 ? '${_maxChargingCurrent}mA' : 'N/A',
+                        _maxChargingCurrent > 0
+                            ? '${_maxChargingCurrent}mA'
+                            : 'N/A',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.amber,
                           fontWeight: FontWeight.w500,
@@ -286,10 +290,7 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  Icons.battery_std,
-                  color: Colors.teal,
-                ),
+                Icon(Icons.battery_std, color: Colors.teal),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -303,13 +304,20 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: widget.battery.isBatteryCapacityFromApi ? Colors.green : Colors.grey,
+                              color: widget.battery.isBatteryCapacityFromApi
+                                  ? Colors.green
+                                  : Colors.grey,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.battery.isBatteryCapacityFromApi ? 'API' : 'N/A',
+                              widget.battery.isBatteryCapacityFromApi
+                                  ? 'API'
+                                  : 'N/A',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -320,7 +328,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                         ],
                       ),
                       Text(
-                        _batteryCapacity > 0 ? '${(_batteryCapacity / 1000).toStringAsFixed(0)}mAh' : 'N/A',
+                        _batteryCapacity > 0
+                            ? '${(_batteryCapacity / 1000).toStringAsFixed(0)}mAh'
+                            : 'N/A',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.teal,
                           fontWeight: FontWeight.w500,
@@ -359,13 +369,20 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: widget.battery.isChargingSpeedFromApi ? Colors.green : Colors.orange,
+                              color: widget.battery.isChargingSpeedFromApi
+                                  ? Colors.green
+                                  : Colors.orange,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.battery.isChargingSpeedFromApi ? 'API' : 'EST',
+                              widget.battery.isChargingSpeedFromApi
+                                  ? 'API'
+                                  : 'EST',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -378,7 +395,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                       Text(
                         _chargingSpeed > 0 ? '${_chargingSpeed}W' : 'N/A',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _chargingSpeed > 10 ? Colors.green : Colors.blue,
+                          color: _chargingSpeed > 10
+                              ? Colors.green
+                              : Colors.blue,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -399,9 +418,12 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             child: Row(
               children: [
                 Icon(
-                  _chargingType == 'AC' ? Icons.power
-                      : _chargingType == 'USB' ? Icons.usb
-                      : _chargingType == 'Wireless' ? Icons.wifi
+                  _chargingType == 'AC'
+                      ? Icons.power
+                      : _chargingType == 'USB'
+                      ? Icons.usb
+                      : _chargingType == 'Wireless'
+                      ? Icons.wifi
                       : Icons.power_off,
                   color: _chargingType != 'None' ? Colors.indigo : Colors.grey,
                 ),
@@ -417,7 +439,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                       Text(
                         _chargingType,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _chargingType != 'None' ? Colors.indigo : Colors.grey,
+                          color: _chargingType != 'None'
+                              ? Colors.indigo
+                              : Colors.grey,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -438,7 +462,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
             child: Row(
               children: [
                 Icon(
-                  _isBatterySaverMode ? Icons.power_settings_new : Icons.power_off,
+                  _isBatterySaverMode
+                      ? Icons.power_settings_new
+                      : Icons.power_off,
                   color: _isBatterySaverMode ? Colors.orange : Colors.grey,
                 ),
                 const SizedBox(width: 16),
@@ -453,7 +479,9 @@ class _NonStreamableBatterySectionState extends State<NonStreamableBatterySectio
                       Text(
                         _isBatterySaverMode ? 'Enabled' : 'Disabled',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: _isBatterySaverMode ? Colors.orange : Colors.grey,
+                          color: _isBatterySaverMode
+                              ? Colors.orange
+                              : Colors.grey,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
