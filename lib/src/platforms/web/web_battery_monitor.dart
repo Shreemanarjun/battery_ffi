@@ -80,7 +80,7 @@ class WebBatteryMonitor implements BatteryFFI {
   bool get isBatteryCapacityFromApi => false;
 
   @override
-  Future<bool> get isInBatterySaveMode => throw BatteryException.apiUnavailable(
+  bool get isInBatterySaveMode => throw BatteryException.apiUnavailable(
     'Battery Status API not available on web',
   );
 

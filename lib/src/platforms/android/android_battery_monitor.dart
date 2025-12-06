@@ -118,7 +118,7 @@ class AndroidBatteryMonitor implements BatteryFFI {
   bool get isBatteryCapacityFromApi => _batteryWrapper.isBatteryCapacityFromApi;
 
   @override
-  Future<bool> get isInBatterySaveMode => _batteryWrapper.isInBatterySaveMode;
+  bool get isInBatterySaveMode => _batteryWrapper.isInBatterySaveMode;
 
   @override
   Stream<models.BatteryState> get onBatteryStateChanged {

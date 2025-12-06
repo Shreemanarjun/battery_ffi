@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:battery_ffi/android/battery_info_android_wrapper.dart';
+import 'package:battery_ffi/battery_ffi.dart';
 
 class NonStreamableBatterySection extends StatefulWidget {
-  final BatteryInfoAndroidWrapper battery;
+  final BatteryFFI battery;
 
   const NonStreamableBatterySection({super.key, required this.battery});
 
@@ -49,7 +49,7 @@ class _NonStreamableBatterySectionState
     _lastRefreshTime = now;
 
     // Pause streams during refresh to prevent JNI overload
-    BatteryInfoAndroidWrapper.pauseStreams();
+    widget.battery.pauseStreams();
 
     try {
       // Use async access to avoid blocking UI thread
@@ -73,8 +73,8 @@ class _NonStreamableBatterySectionState
         });
       }
 
-      // Update battery saver mode asynchronously
-      final isBatterySaverMode = await widget.battery.isInBatterySaveMode;
+      // Update battery saver mode synchronously
+      final isBatterySaverMode = widget.battery.isInBatterySaveMode;
       if (mounted) {
         setState(() {
           _isBatterySaverMode = isBatterySaverMode;
@@ -87,7 +87,7 @@ class _NonStreamableBatterySectionState
       _isRefreshing = false;
       // Resume streams after a short delay to allow UI to settle
       Future.delayed(const Duration(milliseconds: 100), () {
-        BatteryInfoAndroidWrapper.resumeStreams();
+        widget.battery.resumeStreams();
       });
     }
   }

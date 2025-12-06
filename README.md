@@ -43,12 +43,7 @@ flutter pub get
 
 ### Android
 
-Add these permissions to your `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.BATTERY_STATS" />
-<uses-permission android:name="android.permission.WAKE_LOCK" />
-```
+No additional permissions required. The plugin uses standard Android BatteryManager APIs that are available to all applications without special permissions.
 
 ### iOS
 
@@ -164,8 +159,8 @@ Future<void> printDetailedBatteryInfo() async {
   print('Current from API: ${battery.isChargingCurrentFromApi}');
   print('Capacity from API: ${battery.isBatteryCapacityFromApi}');
 
-  // Battery saver mode (async)
-  final isSaverMode = await battery.isInBatterySaveMode;
+  // Battery saver mode (sync)
+  final isSaverMode = battery.isInBatterySaveMode;
   print('Battery Saver Mode: $isSaverMode');
 }
 ```
@@ -297,11 +292,11 @@ battery.dispose();
 | `isChargingSpeedFromApi` | `bool` | Whether speed value is from API |
 | `isBatteryCapacityFromApi` | `bool` | Whether capacity value is from API |
 
-### Asynchronous Properties
+### Synchronous Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `isInBatterySaveMode` | `Future<bool>` | Battery saver mode status |
+| `isInBatterySaveMode` | `bool` | Battery saver mode status |
 
 ### Stream Properties
 

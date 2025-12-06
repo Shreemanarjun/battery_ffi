@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:battery_ffi/android/battery_info_android_wrapper.dart';
+import 'package:battery_ffi/battery_ffi.dart';
 import 'widgets/streamable_battery_section.dart';
 import 'widgets/non_streamable_battery_section.dart';
 
-void main() {
+void main() async {
   // Initialize the battery monitoring singleton
-  BatteryInfoAndroidWrapper.initialize();
+  await BatteryFFI.instance.initialize();
 
   runApp(const BatteryMonitorApp());
 }
@@ -32,7 +32,7 @@ class BatteryMonitorHomePage extends StatefulWidget {
 
 class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage>
     with WidgetsBindingObserver {
-  final BatteryInfoAndroidWrapper _battery = BatteryInfoAndroidWrapper();
+  final BatteryFFI _battery = BatteryFFI.instance;
 
   @override
   void initState() {
@@ -44,7 +44,7 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     // Dispose of battery monitoring resources
-    BatteryInfoAndroidWrapper.dispose();
+    _battery.dispose();
     super.dispose();
   }
 
@@ -54,7 +54,7 @@ class _BatteryMonitorHomePageState extends State<BatteryMonitorHomePage>
 
     // Dispose resources when app is detached/permanently closed
     if (state == AppLifecycleState.detached) {
-      BatteryInfoAndroidWrapper.dispose();
+      _battery.dispose();
     }
   }
 

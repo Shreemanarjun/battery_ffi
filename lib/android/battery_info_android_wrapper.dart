@@ -134,7 +134,7 @@ class BatteryInfoAndroidWrapper {
   bool get isChargingSpeedFromApi => instance.isChargingSpeedFromApi();
   bool get isBatteryCapacityFromApi => instance.isBatteryCapacityFromApi();
 
-  Future<bool> get isInBatterySaveMode async {
+  bool get isInBatterySaveMode {
     final result = instance.isInBatterySaveMode();
     return result?.booleanValue() ?? false;
   }
@@ -235,8 +235,9 @@ class BatteryInfoAndroidWrapper {
     int chargingSpeed,
     JString? chargingType,
   ) {
-    if (_isDisposed || _isPaused)
+    if (_isDisposed || _isPaused) {
       return; // Don't process callbacks if disposed or paused
+    }
 
     try {
       // Update battery state stream with error handling

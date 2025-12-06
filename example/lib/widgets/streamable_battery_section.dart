@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:battery_ffi/android/battery_info_android_wrapper.dart';
-import 'package:battery_ffi/android/kotlin_bindings.g.dart';
+import 'package:battery_ffi/battery_ffi.dart';
 
 class StreamableBatterySection extends StatefulWidget {
-  final BatteryInfoAndroidWrapper battery;
+  final BatteryFFI battery;
 
   const StreamableBatterySection({super.key, required this.battery});
 
@@ -51,12 +50,8 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     });
 
     // Initialize battery saver mode
-    widget.battery.isInBatterySaveMode.then((value) {
-      if (mounted) {
-        setState(() {
-          _isBatterySaverMode = value;
-        });
-      }
+    setState(() {
+      _isBatterySaverMode = widget.battery.isInBatterySaveMode;
     });
 
     // Set up stream subscriptions with throttling
@@ -187,13 +182,16 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
   IconData _getBatteryHealthIcon() {
     if (_currentBatteryHealth == null) return Icons.help_outline;
     if (_currentBatteryHealth == BatteryHealth.good) return Icons.check_circle;
-    if (_currentBatteryHealth == BatteryHealth.overheat)
+    if (_currentBatteryHealth == BatteryHealth.overheat) {
       return Icons.thermostat;
+    }
     if (_currentBatteryHealth == BatteryHealth.dead) return Icons.battery_alert;
-    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+    if (_currentBatteryHealth == BatteryHealth.overVoltage) {
       return Icons.flash_on;
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+    }
+    if (_currentBatteryHealth == BatteryHealth.unspecifiedFailure) {
       return Icons.error;
+    }
     if (_currentBatteryHealth == BatteryHealth.cold) return Icons.ac_unit;
     return Icons.help_outline;
   }
@@ -203,10 +201,12 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     if (_currentBatteryHealth == BatteryHealth.good) return Colors.green;
     if (_currentBatteryHealth == BatteryHealth.overheat) return Colors.red;
     if (_currentBatteryHealth == BatteryHealth.dead) return Colors.red;
-    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+    if (_currentBatteryHealth == BatteryHealth.overVoltage) {
       return Colors.orange;
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+    }
+    if (_currentBatteryHealth == BatteryHealth.unspecifiedFailure) {
       return Colors.red;
+    }
     if (_currentBatteryHealth == BatteryHealth.cold) return Colors.blue;
     return Colors.grey;
   }
@@ -216,10 +216,12 @@ class _StreamableBatterySectionState extends State<StreamableBatterySection> {
     if (_currentBatteryHealth == BatteryHealth.good) return 'Good';
     if (_currentBatteryHealth == BatteryHealth.overheat) return 'Overheat';
     if (_currentBatteryHealth == BatteryHealth.dead) return 'Dead';
-    if (_currentBatteryHealth == BatteryHealth.over_voltage)
+    if (_currentBatteryHealth == BatteryHealth.overVoltage) {
       return 'Over Voltage';
-    if (_currentBatteryHealth == BatteryHealth.unspecified_failure)
+    }
+    if (_currentBatteryHealth == BatteryHealth.unspecifiedFailure) {
       return 'Failure';
+    }
     if (_currentBatteryHealth == BatteryHealth.cold) return 'Cold';
     return 'Unknown';
   }

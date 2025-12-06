@@ -108,8 +108,8 @@ abstract class BatteryFFI {
 
   // Asynchronous Properties
 
-  /// Future that resolves to whether battery saver mode is enabled.
-  Future<bool> get isInBatterySaveMode;
+  /// Whether battery saver mode is currently enabled.
+  bool get isInBatterySaveMode;
 
   // Stream Properties
 
