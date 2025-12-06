@@ -127,4 +127,17 @@ class StubBatteryMonitor implements BatteryFFI {
   void resumeStreams() {
     // No-op for stub implementation
   }
+
+  @override
+  void acquireWakeLock() {
+    // Wake locks are Android-specific, no-op on other platforms
+  }
+
+  @override
+  void releaseWakeLock() {
+    // Wake locks are Android-specific, no-op on other platforms
+  }
+
+  @override
+  bool get isWakeLockHeld => false; // Wake locks are Android-specific
 }

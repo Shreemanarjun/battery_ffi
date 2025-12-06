@@ -117,4 +117,17 @@ class WebBatteryMonitor implements BatteryFFI {
   void resumeStreams() {
     // No-op for web implementation
   }
+
+  @override
+  void acquireWakeLock() {
+    // Wake locks are Android-specific, no-op on web
+  }
+
+  @override
+  void releaseWakeLock() {
+    // Wake locks are Android-specific, no-op on web
+  }
+
+  @override
+  bool get isWakeLockHeld => false; // Wake locks are Android-specific
 }

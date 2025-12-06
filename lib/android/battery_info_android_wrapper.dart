@@ -30,6 +30,15 @@ class BatteryInfoAndroidWrapper {
     return _singleton!;
   }
 
+  // Reset Java state (call this on app restart to prevent stale callbacks)
+  static void resetJavaState() {
+    try {
+      BatterySpec.reset();
+    } catch (e) {
+      // Reset failed, continue
+    }
+  }
+
   // Initialize method to set up context (call this once at app start)
   static void initialize() {
     // Initialize the singleton instance
@@ -61,6 +70,55 @@ class BatteryInfoAndroidWrapper {
     }
   }
 
+  // Acquire wake lock for continuous battery monitoring
+  static void acquireWakeLock() {
+    // Call the Java method to acquire wake lock
+    try {
+      BatterySpec.acquireWakeLock();
+    } catch (e) {
+      // Wake lock acquisition failed, continue without it
+    }
+  }
+
+  // Release wake lock
+  static void releaseWakeLock() {
+    // Call the Java method to release wake lock
+    try {
+      BatterySpec.releaseWakeLock();
+    } catch (e) {
+      // Wake lock release failed, continue
+    }
+  }
+
+  // Check if wake lock is currently held
+  static bool isWakeLockHeld() {
+    try {
+      return BatterySpec.isWakeLockHeld();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Start foreground battery monitoring service
+  static void startBatteryMonitoringService() {
+    try {
+      // This would need to be implemented with platform channels
+      // For now, we'll rely on wake locks for background monitoring
+    } catch (e) {
+      // Service start failed
+    }
+  }
+
+  // Stop foreground battery monitoring service
+  static void stopBatteryMonitoringService() {
+    try {
+      // This would need to be implemented with platform channels
+      // For now, we'll rely on wake locks for background monitoring
+    } catch (e) {
+      // Service stop failed
+    }
+  }
+
   void _pauseStreams() {
     if (_isDisposed) return;
     _isPaused = true;
@@ -75,6 +133,9 @@ class BatteryInfoAndroidWrapper {
     if (_isDisposed) return; // Prevent double disposal
 
     try {
+      // Mark as disposed first to prevent new callbacks
+      _isDisposed = true;
+
       // Close all stream controllers with error handling
       _batteryStateController?.close().catchError((_) {});
       _batterySaverController?.close().catchError((_) {});
@@ -99,7 +160,6 @@ class BatteryInfoAndroidWrapper {
       _batteryHealthController = null;
       _chargerConnectionController = null;
       _instance = null;
-      _isDisposed = true;
     }
   }
 

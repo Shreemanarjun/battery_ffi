@@ -45,6 +45,20 @@ flutter pub get
 
 No additional permissions required. The plugin uses standard Android BatteryManager APIs that are available to all applications without special permissions.
 
+**Background Monitoring**: Stream updates may be limited when the app is in the background or the device screen is off due to Android's battery optimization features. For continuous background monitoring, use wake locks:
+
+```dart
+// Acquire wake lock for continuous monitoring
+BatteryFFI.instance.acquireWakeLock();
+
+// Your battery monitoring code here...
+
+// Release wake lock when done
+BatteryFFI.instance.releaseWakeLock();
+```
+
+**Note**: Wake locks prevent the device from entering deep sleep modes. Use them sparingly and always release them to avoid battery drain.
+
 ### iOS
 
 No additional setup required - iOS permissions are handled automatically.
@@ -313,6 +327,9 @@ battery.dispose();
 |--------|-------------|
 | `pauseStreams()` | Temporarily pause stream updates |
 | `resumeStreams()` | Resume stream updates |
+| `acquireWakeLock()` | Acquire wake lock for continuous monitoring (Android only) |
+| `releaseWakeLock()` | Release wake lock (Android only) |
+| `isWakeLockHeld` | Check if wake lock is currently held (Android only) |
 
 ### BatteryState Enum
 

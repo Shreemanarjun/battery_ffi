@@ -565,6 +565,29 @@ class BatterySpec extends jni$_.JObject {
     ).boolean;
   }
 
+  static final _id_reset = _class.staticMethodId(r'reset', r'()V');
+
+  static final _reset =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public void reset()`
+  static void reset() {
+    _reset(_class.reference.pointer, _id_reset as jni$_.JMethodIDPtr).check();
+  }
+
   static final _id_registerBatteryCallback = _class.staticMethodId(
     r'registerBatteryCallback',
     r'(Lcom/example/battery_ffi/BatteryStateCallback;)V',
@@ -629,6 +652,127 @@ class BatterySpec extends jni$_.JObject {
       _id_unregisterBatteryCallback as jni$_.JMethodIDPtr,
       _$callback.pointer,
     ).check();
+  }
+
+  static final _id_acquireWakeLock = _class.staticMethodId(
+    r'acquireWakeLock',
+    r'()V',
+  );
+
+  static final _acquireWakeLock =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public void acquireWakeLock()`
+  static void acquireWakeLock() {
+    _acquireWakeLock(
+      _class.reference.pointer,
+      _id_acquireWakeLock as jni$_.JMethodIDPtr,
+    ).check();
+  }
+
+  static final _id_releaseWakeLock = _class.staticMethodId(
+    r'releaseWakeLock',
+    r'()V',
+  );
+
+  static final _releaseWakeLock =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public void releaseWakeLock()`
+  static void releaseWakeLock() {
+    _releaseWakeLock(
+      _class.reference.pointer,
+      _id_releaseWakeLock as jni$_.JMethodIDPtr,
+    ).check();
+  }
+
+  static final _id_isWakeLockHeld = _class.staticMethodId(
+    r'isWakeLockHeld',
+    r'()Z',
+  );
+
+  static final _isWakeLockHeld =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public boolean isWakeLockHeld()`
+  static bool isWakeLockHeld() {
+    return _isWakeLockHeld(
+      _class.reference.pointer,
+      _id_isWakeLockHeld as jni$_.JMethodIDPtr,
+    ).boolean;
+  }
+
+  static final _id_getCallbacks = _class.staticMethodId(
+    r'getCallbacks',
+    r'()Ljava/util/List;',
+  );
+
+  static final _getCallbacks =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public java.util.List<com.example.battery_ffi.BatteryStateCallback> getCallbacks()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JList<BatteryStateCallback?>? getCallbacks() {
+    return _getCallbacks(
+      _class.reference.pointer,
+      _id_getCallbacks as jni$_.JMethodIDPtr,
+    ).object<jni$_.JList<BatteryStateCallback?>?>(
+      const jni$_.$JList$NullableType$<BatteryStateCallback?>(
+        $BatteryStateCallback$NullableType$(),
+      ),
+    );
   }
 }
 

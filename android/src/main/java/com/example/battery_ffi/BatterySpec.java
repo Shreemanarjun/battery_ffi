@@ -2,14 +2,22 @@ package com.example.battery_ffi;
 
 import com.example.battery_ffi.BatteryState;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.Build;
+import android.os.IBinder;
 import android.os.PowerManager;
 
 import androidx.annotation.Keep;
+import androidx.core.app.NotificationCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +29,8 @@ public class BatterySpec {
     private static List<BatteryStateCallback> callbacks = new ArrayList<>();
     private static BatteryBroadcastReceiver batteryReceiver;
     private static boolean isRegistered = false;
+    private static PowerManager.WakeLock wakeLock;
+    private static boolean wakeLockAcquired = false;
 
     public BatterySpec() {
         // Context will be set later via setContext method
@@ -352,6 +362,20 @@ public class BatterySpec {
         return false; // API not available
     }
 
+    // Reset all static state (call this when app restarts)
+    public static void reset() {
+        // Clear all callbacks to prevent calling into stale Dart objects
+        callbacks.clear();
+
+        // Reset other state
+        context = null;
+        batteryReceiver = null;
+        isRegistered = false;
+
+        // Note: wakeLock is intentionally not reset here as it should persist
+        // across app restarts for background monitoring
+    }
+
     // Register a callback for battery state changes
     public static void registerBatteryCallback(BatteryStateCallback callback) {
         if (context == null) return;
@@ -370,11 +394,66 @@ public class BatterySpec {
         // This ensures continuous battery monitoring
     }
 
+    // Acquire wake lock for continuous battery monitoring
+    public static void acquireWakeLock() {
+        if (context == null) return;
+
+        try {
+            if (wakeLock == null) {
+                PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+                if (powerManager != null) {
+                    // Use PARTIAL_WAKE_LOCK to keep CPU running but allow screen to turn off
+                    wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BatteryFFI:WakeLock");
+                    wakeLock.setReferenceCounted(false);
+                }
+            }
+
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire();
+                wakeLockAcquired = true;
+            }
+        } catch (Exception e) {
+            // Wake lock acquisition failed, continue without it
+        }
+    }
+
+    // Release wake lock
+    public static void releaseWakeLock() {
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                wakeLock.release();
+                wakeLockAcquired = false;
+            }
+        } catch (Exception e) {
+            // Wake lock release failed, continue
+        }
+    }
+
+    // Check if wake lock is currently held
+    public static boolean isWakeLockHeld() {
+        return wakeLockAcquired && wakeLock != null && wakeLock.isHeld();
+    }
+
+    // Get the list of registered callbacks (for service access)
+    public static List<BatteryStateCallback> getCallbacks() {
+        return new ArrayList<>(callbacks); // Return a copy to prevent external modification
+    }
+
     // BroadcastReceiver to listen for battery state changes
     private static class BatteryBroadcastReceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
+            // Null safety checks
+            if (context == null || intent == null) {
+                return;
+            }
+
             if (!Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+                return;
+            }
+
+            // Only process if we have active callbacks to avoid unnecessary work
+            if (callbacks == null || callbacks.isEmpty()) {
                 return;
             }
 
@@ -519,7 +598,11 @@ public class BatterySpec {
 
             // Notify all registered callbacks
             for (BatteryStateCallback callback : callbacks) {
-                callback.onBatteryStateChanged(batteryState, batteryLevel, isBatterySaverMode, batteryHealth, isChargerConnected, temperature, voltage, maxChargingCurrent, batteryCapacity, chargingSpeed, chargingType);
+                try {
+                    callback.onBatteryStateChanged(batteryState, batteryLevel, isBatterySaverMode, batteryHealth, isChargerConnected, temperature, voltage, maxChargingCurrent, batteryCapacity, chargingSpeed, chargingType);
+                } catch (Exception e) {
+                    // Continue with other callbacks even if one fails
+                }
             }
         }
     }

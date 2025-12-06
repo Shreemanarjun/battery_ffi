@@ -134,4 +134,29 @@ abstract class BatteryFFI {
 
   /// Resume stream updates after pausing.
   void resumeStreams();
+
+  // Wake Lock Methods (Android only)
+
+  /// Acquire a wake lock to keep the CPU running for continuous battery monitoring.
+  ///
+  /// This prevents the device from entering deep sleep modes that would kill
+  /// battery broadcast receivers. Use this when you need reliable background
+  /// battery monitoring. Remember to release the wake lock when no longer needed.
+  ///
+  /// Note: This is only effective on Android. On other platforms, this is a no-op.
+  void acquireWakeLock();
+
+  /// Release the wake lock to allow the device to enter sleep modes.
+  ///
+  /// Call this when you no longer need continuous battery monitoring to save battery.
+  ///
+  /// Note: This is only effective on Android. On other platforms, this is a no-op.
+  void releaseWakeLock();
+
+  /// Check if a wake lock is currently being held.
+  ///
+  /// Returns true if acquireWakeLock() was called and the wake lock is active.
+  ///
+  /// Note: This is only effective on Android. On other platforms, always returns false.
+  bool get isWakeLockHeld;
 }

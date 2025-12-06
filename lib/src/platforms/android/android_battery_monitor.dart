@@ -175,4 +175,17 @@ class AndroidBatteryMonitor implements BatteryFFI {
   void resumeStreams() {
     BatteryInfoAndroidWrapper.resumeStreams();
   }
+
+  @override
+  void acquireWakeLock() {
+    BatteryInfoAndroidWrapper.acquireWakeLock();
+  }
+
+  @override
+  void releaseWakeLock() {
+    BatteryInfoAndroidWrapper.releaseWakeLock();
+  }
+
+  @override
+  bool get isWakeLockHeld => BatteryInfoAndroidWrapper.isWakeLockHeld();
 }
