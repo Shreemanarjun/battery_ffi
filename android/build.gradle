@@ -5,7 +5,7 @@ version = "1.0"
 
 buildscript {
     ext {
-        kotlin_version = '2.2.0'
+        kotlin_version = '1.8.20'
     }
     repositories {
         google()
@@ -29,8 +29,19 @@ rootProject.allprojects {
 apply plugin: "com.android.library"
 apply plugin: 'org.jetbrains.kotlin.android'
 
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+}
+
 android {
     namespace = "com.example.battery_ffi"
+
+    sourceSets {
+        main {
+            java.srcDirs 'src/main/java'
+            kotlin.srcDirs 'src/main/kotlin'
+        }
+    }
 
     // Bumping the plugin compileSdk version requires all clients of this plugin
     // to bump the version in their app.
