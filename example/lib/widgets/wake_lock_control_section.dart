@@ -36,7 +36,9 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
     setState(() => _isLoading = true);
     try {
       widget.battery.acquireWakeLock();
-      await Future.delayed(const Duration(milliseconds: 100)); // Small delay for status update
+      await Future.delayed(
+        const Duration(milliseconds: 100),
+      ); // Small delay for status update
       await _updateWakeLockStatus();
     } catch (e) {
       if (mounted) {
@@ -60,7 +62,9 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
     setState(() => _isLoading = true);
     try {
       widget.battery.releaseWakeLock();
-      await Future.delayed(const Duration(milliseconds: 100)); // Small delay for status update
+      await Future.delayed(
+        const Duration(milliseconds: 100),
+      ); // Small delay for status update
       await _updateWakeLockStatus();
     } catch (e) {
       if (mounted) {
@@ -100,9 +104,8 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
                     children: [
                       Text(
                         'Wake Lock Status',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w500),
                       ),
                       Text(
                         _isWakeLockHeld
@@ -131,8 +134,12 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
               child: Row(
                 children: [
                   Icon(
-                    _autoAcquireEnabled ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: _autoAcquireEnabled ? Colors.green.shade700 : Colors.grey,
+                    _autoAcquireEnabled
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: _autoAcquireEnabled
+                        ? Colors.green.shade700
+                        : Colors.grey,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -141,16 +148,16 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
                       children: [
                         Text(
                           'Auto-acquire Wake Lock',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: Colors.green.shade800,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: Colors.green.shade800,
+                              ),
                         ),
                         Text(
                           'Automatically acquire wake lock when battery monitoring starts',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.green.shade600,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: Colors.green.shade600),
                         ),
                       ],
                     ),
@@ -166,7 +173,9 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
                       }
                     },
                     activeTrackColor: Colors.green.shade200,
-                    thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+                    thumbColor: WidgetStateProperty.resolveWith<Color>((
+                      states,
+                    ) {
                       if (states.contains(WidgetState.selected)) {
                         return Colors.green;
                       }
@@ -184,7 +193,9 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ShadButton(
-                  onPressed: _isLoading || _isWakeLockHeld ? null : _acquireWakeLock,
+                  onPressed: _isLoading || _isWakeLockHeld
+                      ? null
+                      : _acquireWakeLock,
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
                   child: _isLoading
@@ -193,14 +204,18 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Text('Acquire Wake Lock'),
                 ),
                 const SizedBox(height: 8),
                 ShadButton(
-                  onPressed: _isLoading || !_isWakeLockHeld ? null : _releaseWakeLock,
+                  onPressed: _isLoading || !_isWakeLockHeld
+                      ? null
+                      : _releaseWakeLock,
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
                   child: _isLoading
@@ -209,7 +224,9 @@ class _WakeLockControlSectionState extends State<WakeLockControlSection> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Text('Release Wake Lock'),

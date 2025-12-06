@@ -89,10 +89,9 @@ class StubBatteryMonitor implements BatteryFFI {
       );
 
   @override
-  bool get isInBatterySaveMode =>
-      throw BatteryException.unsupportedPlatform(
-        'Current platform not supported',
-      );
+  bool get isInBatterySaveMode => throw BatteryException.unsupportedPlatform(
+    'Current platform not supported',
+  );
 
   @override
   Stream<BatteryState> get onBatteryStateChanged =>
